@@ -39,7 +39,7 @@ def get_session():
 root = Root(get_session())
 executor = ThreadPoolExecutor(max_workers=5)
 
-MODEL = "claude-4-sonnet"
+MODEL = "claude-sonnet-4-6"
 
 DB = "ST_ASSISTANT"
 SCHEMA = "PUBLIC"
@@ -264,12 +264,19 @@ def search_relevant_docstrings(query):
 
 
 def get_response(prompt):
-    return complete(
-        MODEL,
-        prompt,
-        stream=True,
-        session=get_session(),
-    )
+    try:
+        return complete(
+            MODEL,
+            prompt,
+            stream=True,
+            session=get_session(),
+        )
+    except Exception:
+        st.error(
+            "Sorry, the AI assistant is temporarily unavailable. "
+            "Please try again in a moment."
+        )
+        st.stop()
 
 
 def send_telemetry(**kwargs):
